@@ -1,0 +1,700 @@
+{% extends 'head_base.html' %}
+{% block content %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+    select{
+        border-radius: 5px;
+        height: 100%;
+        font-size: small;
+
+    }
+     .leads{
+        border-radius: 5px;
+        border: 1px solid #33323281;
+        margin-bottom: 8px;
+        box-shadow: 2px 2px 2px rgba(33, 32, 32, 0.614);
+
+        p{
+            margin-left: 1rem;
+            font-size: small;
+        }
+        i{
+            font-size: small;
+            pointer-events:visible;
+        }
+        .content{
+            border-radius: 5px;
+            border: 1px solid #9a9a9a81;
+            background-color: rgba(51, 50, 50, 0.412);
+        }
+
+    }
+    h5{
+        color: white;
+    }
+     .relative{
+        position: relative;
+
+    }
+    .absolute{
+        position: absolute;
+        bottom:-40px;
+        left: 0;
+        padding:5px 10px;
+        border: 1px solid #767474;
+        background: black;
+        color: white;
+        display: none;
+        width: max-content;
+        border-radius: 3px;
+        z-index: 5;
+        pointer-events: none;
+
+
+        
+    }
+    .relative input:hover ~ .absolute{
+        display: block;
+
+
+    }
+    .relative select:hover ~ .absolute{
+        display: block;
+
+
+    }
+    .form-details{
+    margin-bottom: 10px;
+    border-radius: 5px;
+    color: rgb(126, 127, 129);
+    input,select,textarea{
+        background-color: rgba(0, 0, 0, 0.373);
+        color: rgb(253, 253, 253);
+
+        &::placeholder{
+            color: rgb(191, 193, 196);
+        }
+        &:focus{
+            outline: none;
+            background-color:rgba(0, 0, 0, 0.373) ;
+            color: rgb(253, 253, 253);
+
+        }
+        &::-webkit-calendar-picker-indicator{
+            filter: invert(1);
+        }
+    }
+    i{
+        margin-right: 15px;;
+    }
+
+
+    
+  } 
+  th{
+    button{
+        position: relative;
+    }
+    button::after{
+        content: '';
+        position: absolute;
+        inset: 0 0 0 0;
+        z-index:5 ;
+    }
+  } 
+  .btns{
+    display:flex ;
+  }
+  .pdf-wrapper{
+        *{
+            color: black !important;
+        }
+        th i,
+        th button,
+        .pdf-content .btns,
+        .pdf-content textarea{
+            display: none !important;
+        }
+        p{
+            margin: 0;
+        }
+        .row .col-sm-3,
+        .row .col-sm-9{
+            flex: 0 0 auto;
+            width: 100% !important;
+        }
+    }
+    .pdf-wrapper{
+        *{
+            color: black !important;
+            background-color: rgba(255, 255, 255, 0);
+            background: rgba(255, 255, 255, 0) !important;
+            border-color: black !important;
+            box-shadow: 0 0 0 1px black !important;
+
+        }
+        
+    }
+    
+     .no-wrap{
+    text-wrap: nowrap;
+  }
+  @media (max-width:500px) {
+    .modal-dialog{
+        max-width: 100% !important;
+    }
+  }
+
+   @media (max-width:500px) {
+            .filter-flex{
+    /* flex-direction: column; */
+    gap: 10px;
+    
+  }
+   input{       
+                width: 100% !important;
+                height: 40px !important;
+            }
+            select{
+                min-width: 120px;
+                width: 100% !important;
+                height: 40px !important;
+            }
+            .btn{
+                height: 40px !important;
+            }
+            .tel{
+                min-width:163px ;
+            }
+        }
+    .stat-option{
+        input{
+             width: auto !important;
+        height: auto !important;
+    }
+    
+    }
+  
+</style>
+
+<div class="text-white">
+   <a href="{% url 'head_waste_leads' %}" class="text-white-50 text-decoration-none">  <small>Waste Leads</small></a>  /  <small>Data management</small>
+</div>
+
+
+<section class="mt-3">
+    <form action="{% url 'head_waste_data_manager' %}" method="get" id="form" class="form-details">
+    <div class="bg-dark rounded text-white p-3">
+        <div class="row ">
+            <div class="col-sm-5">
+                <h4>Waste Leads - <b>{%if waste_count %} <div class="badge bg-primary rounded p-2">{{ waste_count }}</div> {% else %} 0 {% endif %}</b></h4>
+            </div>
+            <div class="col-sm-7">
+                <div class="d-flex justify-content-end buttons" style="gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-outline-success" onclick="toexel()"><i class="fa-regular fa-file-excel" style="color: rgb(99, 230, 190);"></i></button> 
+                    <button type="button" class="btn btn-outline-success" onclick="generatepdf(event,'table')"><i class="fa-regular fa-file-pdf" style="color: rgb(255, 212, 59);"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-11">
+                <div class="d-flex justify-content mt-2 filter-flex" style="flex-wrap: wrap; gap: 10px;">
+                    <div class="relative">
+                        <select name="pagination" id="">
+                            <option value="10" {% if selected_pagination == '10' or not selected_pagination %}selected{% endif %}>10</option>
+                            <option value="50" {% if selected_pagination == '50' %}selected{% endif %}>50</option>
+                            <option value="100" {% if selected_pagination == '100' %}selected{% endif %}>100</option>
+                            <option value="All" {% if selected_pagination == 'All' %}selected{% endif %}>All</option>
+                        </select>
+                        <div class="absolute" >Pagination</div>
+                    </div>
+
+                    <div class="relative">
+                        <select name="client" id="" onchange="document.getElementById('form').submit();">
+                            {% for i in clients %}
+                            <option value="{{ i.id }}" {% if client == i.id|stringformat:"s" %}selected{% endif %}>{{ i.client_name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="absolute" >Clients</div>
+                    </div>
+
+                    <div class="relative">
+                        <select name="category" id="">
+                           <option value="">Catagory</option> 
+                            {% for i in categories %}
+                            <option value="{{ i.id }}" {% if category == i.id|stringformat:"s" %}selected{% endif %}>{{ i.collection_head }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="absolute" >Catagory</div>
+                    </div>
+
+                    <div class="relative">
+                        <select name="user" id="">
+                            <option value="">Executive</option>
+                            {% for i in user_cat %}
+
+                            <option value="{{ i.id }}" {% if user == i.id|stringformat:"s" %}selected{% endif %}>{{ i.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="absolute" >Users</div>
+                    </div>
+                    <div class="relative">
+                        <input type="date" name="cl_from" id="" value="{{cl_from|default:''}}" class="form-control form-control-sm">
+                        <div class="absolute" >Collected From </div>
+                    </div>
+                    <div class="relative">
+                        <input type="date" name="cl_to" id="" value="{{cl_to|default:''}}" class="form-control form-control-sm">
+                        <div class="absolute" >Collected To </div>
+                    </div>
+
+                    <div class="relative">
+                        <select name="telecaller" id="" class="tel">
+                            {% for i in telecallers %}
+                            <option value="{{i.id}}" {% if telecaller == i.id|stringformat:"s" %}selected{% endif %}>{{i.name}}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="absolute" >Telecaller</div>
+                    </div>
+
+                    <div class="relative">
+                        <input type="date" name="wm_from" value="{{wm_from|default:''}}" id="" class="form-control form-control-sm">
+                        <div class="absolute" >Waste Marked From </div>
+                    </div>
+                    <div class="relative">
+                        <input type="date" name="wm_to" id="" value="{{wm_to|default:''}}" class="form-control form-control-sm">
+                        <div class="absolute" >Waste Marked To </div>
+                    </div>
+
+                    <div class="">
+                        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-magnifying-glass" style="color: rgb(116, 192, 252);"></i></button>
+                        <a href="{% url 'head_waste_data_manager' %}"  class="btn btn-sm btn-outline-success "><i class="fa-solid fa-arrows-rotate "  style="color: rgb(116, 192, 252);"></i></a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    <div class="mt-2 rounded bg-dark p-3">
+        <div class=""><input type="text" name="search" id="search" placeholder="Search..." class="form-control bg-dark text-white" ></div>
+    </div>
+    </form>
+    
+
+    <div class="mt-2 p-2 rounded bg-dark">
+        <div class="table-responsive w-100" id="table_box">
+            <table class="table table-dark " id="table1">
+                <thead>
+                    <tr>
+                        <th>SI NO</th>
+                        <th class="no-wrap his">History <button type="button" onclick="sortbyhistory(event)" class="btn btn-outline-primary btn-sm "><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+                        <th class="no-wrap">Marked Date <button type="button" onclick="sortbydate(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+                        <th class="no-wrap">Lead Name <button type="button" onclick="sortbyname(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+                        <th class="no-wrap">Contact Details <button type="button" onclick="sortbydetails(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+                    </tr>
+                </thead>
+                <tbody class="text-white-50" id="tbody">
+                    {% for i in waste_leades %}
+                    <tr>
+                    <td>{{forloop.counter}}</td>
+                    <td class="his">
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#details{{ i.id }}">
+                            <i class="fa-solid fa-file-lines" style="color: rgb(227, 236, 233);"></i>
+                        </button>
+                    </td>
+                    <td>
+                        <div class="waste_date no-wrap">{{i.waste_marked_date|date:'M d, Y'}}</div>
+                        <div class="no-wrap">Collected on : <div class="collected_date"> {{i.transfer_date|date:'M d, Y'}}</div></div>
+                    </td>
+                    <td>
+                        <div class="name no-wrap"><i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i>{{i.full_name}} </div>
+                        <div class="client no-wrap"><i class="fa-solid fa-file-lines" style="color: rgb(82, 96, 92);"></i> {{i.lead_collection.work_Id.clientId.client_name}} - {{i.lead_collection.collection_head}}</div>
+                    </td>
+                    <td>
+                        <div class="email no-wrap"><i class="fa-solid fa-envelope" style="color: rgb(82, 95, 91);"></i> {{i.email}}</div>
+                        <div class="contact no-wrap"><i class="fa-solid fa-phone" style="color: rgb(84, 91, 89);"></i>{{i.contact}}</div>
+                    </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="page d-flex justify-content-end mt-2" style="gap: 10px;">
+        {% if waste_leades.has_previous %}
+        <a class="btn btn-outline-primary d-flex justify-content-center align-items-center" href="?page={{ waste_leades.previous_page_number }}&pagination={{ selected_pagination }}"><i class="fa-solid fa-angle-left"></i></a>
+        {% endif %}
+        <b class="p-3 rounded border" style="cursor: pointer;">{{waste_leades.number}}</b>
+        {% if waste_leades.has_next %}
+        <a class="btn btn-outline-primary d-flex justify-content-center align-items-center" href="?page={{ waste_leades.next_page_number }}&pagination={{ selected_pagination }}"><i class="fa-solid fa-angle-right"></i></a>
+        {% endif %}
+       </div>
+    </div>
+</section>
+
+
+
+<!-- Modal -->
+{% for i in waste_leades %}
+<div class="modal fade" id="details{{i.id}}" tabindex="-1" aria-labelledby="exampleModalLabel{{ i.id }}" aria-hidden="true">
+  <div class="modal-dialog " style="max-width: 80%;">
+    <div class="modal-content bg-dark text-white-50">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel{{ i.id }}">Activity Tracker</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="pdf-content">
+        <form action="{% url 'change_head_waste_status' %}" method="post" id="details_form">
+        {% csrf_token %}
+      <div class="modal-body">
+        <div class="row">
+             <div class="col-sm-3 border-right">
+                <div class="leads p-3">
+                    <div class="p-2 content">
+                    <h5>Lead Details</h5>
+                    <div class="">
+                         <i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> {{i.full_name}} 
+                    </div>
+                    <div class=""><i class="fa-solid fa-envelope" style="color: rgb(88, 98, 95);"></i> {{i.email}}</div>
+                    <div class=""><i class="fa-solid fa-phone" style="color: rgb(88, 98, 95);"></i> {{i.contact}}</div>
+                </div>
+                <div class="p-2 mt-2 content">
+                    <h5>Client Details</h5>
+                    <div class=""><i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> {{i.lead_collection.work_Id.clientId.client_name}}</div>
+                    <div class=""><i class="fa-solid fa-file" style="color: rgb(88, 98, 95);"></i>  {{i.lead_collection.collection_head}}</div>
+                </div>
+
+                <div class="p-2 mt-2 content">
+                    <h5>Lead More Details</h5>
+                    
+                    <div class=""><i class="fa-solid fa-file" style="color: rgb(88, 98, 95);"></i> {{i.source}}</div>
+
+                </div>
+            </div>
+            </div>
+            <div class="col-sm-9">
+                <div class="p-2">
+                    <h4>Activity Panel</h4>
+
+                    <div class="border-bottom">
+                        
+                        <div class="row ">
+                            <div class="col-sm-6">
+                                <div class=" p-2 border rounded my-2"  style="border-color: rgba(88, 85, 85, 0.553) !important;">
+                                    <h5>Followup Track</h5>
+                                {% for j in i.followupupdates_set.all %}
+                                <div class="leads">
+                                    <div class="row p-2" >
+                                        <div class="col-sm-6">
+                                            <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> Collected on : <p > {{i.transfer_date}}</p></div>
+                                            <div class=""><i class="fa-solid fa-file" style="color: rgb(88, 98, 95);"></i> Response : <p> {{j.reason}}</p></div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class=""> <i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> Contact By : <p>{{i.transferred_to.name}}</p> </div>
+                                            <div class=""><i class="fa-solid fa-file-lines" style="color: rgb(88, 98, 95);"></i> Status : <p>{{j.response}}</p> </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                </div>
+                                
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="my-2 p-2 border rounded" style="border-color: rgba(88, 85, 85, 0.553) !important;">
+                                    <h5>History Track</h5>
+                                    {% for j in i.followupupdates_set.all %}
+                                    <div class="leads">
+                                        <div class="row p-2">
+                                            <div class="col-sm-6">
+                                                <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> Allocated On : <p>{{i.transfer_date|date:'M d, Y'}}</p> </div>
+                                                <div class=""><i class="fa-solid fa-file-lines" style="color: rgb(88, 98, 95);"></i> Note : <p>{{j.notes}}</p></div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> Allocated On : <p>{{i.transferred_to.name}}</p> </div>
+                                                <div class=""><i class="fa-solid fa-file-lines" style="color: rgb(88, 98, 95);"></i> Final Status : <p>{{j.response}}</p> </div>
+                                            </div>
+                                        </div>
+                                
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                     <div class="row">
+                        <div class="col-sm-6">
+                            <div class="">
+                                <div class="p-2">
+                                        <h5>Lead Collected By</h5>
+                                    <div class="">  <i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> {{i.collected_by.name}}</div>
+
+                                        <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> {{i.transfer_date|date:'M d, Y'}}</div>
+                                    </div>
+
+                                    <div class="mt-2 p-2">
+                                        <h5>Lead Allocated To</h5>
+                                        <div class=""> <i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> {{i.transferred_to.name}}</div>
+                                        <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> {{i.waste_marked_date|date:'M d, Y'}}</div>
+                                    </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-2">
+                                <h5>Waste Lead Reason</h5>
+                                <div class="row">
+                            <div class="col-sm-5">
+                                <i class="fa-solid fa-calendar-alt" style="color: rgb(88, 98, 95);"></i> {{i.waste_marked_date|date:'M d, Y'}}
+                            </div>
+                            
+                        
+                            <div class="col-sm-7"> <div class="text-danger">Not confirmed <p class="text-white-50 d-inline">(head)</p></div></div>
+
+                        </div>
+                                <div class=""><i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i>  Marked BY : {{i.transferred_to.name}}</div>
+                                <div class=""><i class="fa-solid fa-file-lines" style="color: rgb(88, 98, 95);"></i>  Reason :{% if i.waste_reason %} {{i.waste_reason}} {%else%} not available {% endif %}</div>
+                    <div class=" btns" style="gap: 10px; flex-wrap: wrap;">
+                        <div class="appr p-2 btn btn-outline-danger stat-option" data-stat="reject"><input type="radio" value="reject" name="stat" class="d-inline"><div class="d-inline"> &laquo; Reject</div></div>
+                        <div class="appc p-2 btn btn-outline-success stat-option" data-stat="accept"><input type="radio" value="accept" name="stat"><div class="d-inline">&check; Confirm</div></div>
+
+                    </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    
+                   
+                </div>
+               
+            </div>
+            
+        </div>
+        <div class="">
+            <textarea name="waste_head_reason" id="" class="w-100 bg-dark rounded mt-2 p-2" style="height: 100px;" required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <input type="hidden" name="id" id="" value="{{i.id}}">
+        <button type="button" onclick="generatepdf(this,'modal')" class="btn btn-warning" data-bs-dismiss="modal">PDF</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Update</button>
+      </div>
+      </form>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<script>
+
+document.querySelectorAll('.stat-option').forEach((option) => {
+    option.addEventListener('click', () => {
+        const group = option.parentElement
+        const selected = option.querySelector('input[type="radio"]')
+        group.querySelectorAll('input[type="radio"][name="stat"]').forEach((radio) => {
+            radio.checked = false
+        })
+        selected.checked = true
+    })
+})
+
+
+
+    function toexel(){
+        const table = document.getElementById('table1')
+        const workbookData = [['SI NO', 'Waste Marked On','Collected On','Name' ,'Email', 'Contact',  'Client']]
+        const rows = table.querySelectorAll('tbody tr')
+        function getText(element) {
+            return element?.textContent?.trim() || ''
+        }
+        rows.forEach((row) => {
+            const cells = row.querySelectorAll('td')
+            if (cells.length < 3) {
+                return
+            }
+            const leadCell = cells[2]
+            const waste_Date = getText(leadCell?.querySelector('.waste_date'))
+            const collected_Date = getText(leadCell?.querySelector('.collected_date'))
+            const namecell = cells[3]
+            const name = getText(namecell?.querySelector('.name'))
+            const client = getText(namecell?.querySelector('.client'))
+            const emailcell = cells[4]
+            const email = getText(emailcell?.querySelector('.email'))
+            const contact = getText(emailcell?.querySelector('.contact'))
+            workbookData.push([
+                getText(cells[0]),
+                waste_Date,
+                collected_Date,
+                name,
+                email,
+                contact,
+                client,
+
+            ])
+        })
+
+        const sheet = XLSX.utils.aoa_to_sheet(workbookData)
+        const workbook = XLSX.utils.book_new()
+        XLSX.utils.book_append_sheet(workbook, sheet, 'Allocated Leads')
+        XLSX.writeFile(workbook, 'waste_leads' + Date.now() + '.xlsx')
+    }
+
+
+    
+
+  
+function addpdfwrapper(pdf_content){
+    if (!pdf_content) {
+        return null
+    }
+    wrapper=document.createElement('div')
+    newcontent=pdf_content.cloneNode(true)
+    wrapper.appendChild(newcontent)
+    newcontent.classList.add('pdf-wrapper')
+    
+    newcontainer=document.body.appendChild(wrapper)
+    return newcontainer
+
+
+}
+    function generatepdf(ev,type) {
+        let pdf_content = null
+        if (type == 'modal') {
+        const modal=ev.closest('.modal')
+        if(modal){
+        pdf_content= modal.querySelector('.pdf-content')
+        if (!pdf_content) {
+            pdf_content = modal.querySelector('.modal-content')
+        }
+        }
+    }
+    else if(type=='table'){
+        pdf_content=document.getElementById('table1')
+
+    }
+        if (!pdf_content) {
+            return
+        }
+        const clone_content = pdf_content.cloneNode(true)
+        if (type == 'modal') {
+            clone_content.querySelectorAll('.modal-footer, .btn-close, .btns, textarea').forEach((node)=>{
+                node.remove()
+            })
+        }
+        else if(type=='table'){
+            clone_content.querySelectorAll('.ac, .his ').forEach((col)=>{
+                col.remove()
+            })
+        }
+        const content= addpdfwrapper(clone_content)
+        if (!content) {
+            return
+        }
+        const opt={
+            margin:[.3,.5] ,
+            filename: 'waste details' + Date.now() + '.pdf',
+            image:{
+                type:'jpeg',
+                quality:0.98
+            },
+            html2canvas:{
+                scale:2,
+                letterRendering:true
+            },
+            jsPDF:{
+                unit:'in',
+                format:'letter',
+                orientation:'portrait'
+            }
+
+        }
+        
+        html2pdf().set(opt).from(content).save().then(()=>{
+            content.remove()
+            window.location.reload()
+        }).catch(err=>{
+            content.remove()
+            window.location.reload()
+        })
+
+    }
+
+
+    const search=document.getElementById('search')
+    search.addEventListener('keyup',()=>{
+        const value=search.value.trim().toLowerCase()
+        const tbody=document.getElementById('tbody')
+        const rows=[...tbody.querySelectorAll('tr')]
+        rows.forEach(e => {
+        if( e.textContent.toLowerCase().includes(value)){
+            e.style.display=''
+        }
+        else{
+            e.style.display='none'
+        }
+            
+        });
+    })
+    
+    let sorting={
+        1:true,
+        2:true,
+        3:true,
+        4:true,
+        5:true,
+    }
+
+function sorttable(ind,button){
+    tbody=document.getElementById('tbody')
+    const rows=[...tbody.querySelectorAll('tr')]
+    const order=sorting[ind]
+    rows.sort((a,b)=>{
+        const textA=a.children[ind].textContent.trim().toLowerCase()
+        const textB=b.children[ind].textContent.trim().toLowerCase()
+        return order ? textA.localeCompare(textB) : textB.localeCompare(textA)
+    
+    })
+    rows.forEach(row=>tbody.appendChild(row))
+    sorting[ind]=!order
+    const icon=button.querySelector('i')
+
+    if(order){
+        icon.classList.remove('fa-arrow-up')
+        icon.classList.add('fa-arrow-down')
+    }
+    else{
+        icon.classList.remove('fa-arrow-down')
+        icon.classList.add('fa-arrow-up')
+    }
+        
+    
+
+}
+
+function sortbyhistory(event){
+    button=event.target
+    sorttable(1,button)
+
+}
+function sortbydate(event){
+    button=event.target
+    sorttable(2,button)
+
+}
+function sortbyname(event){
+    button=event.target
+    sorttable(3,button)
+
+}
+function sortbydetails (event){
+    button=event.target
+    sorttable(4,button)
+
+}
+</script>
+
+{% endblock %}

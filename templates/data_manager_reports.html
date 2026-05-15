@@ -1,0 +1,963 @@
+{% extends "data_manager_base.html" %}
+
+{% block content %}
+
+<style>
+
+.dashboard-wrapper{
+    padding:20px;
+    background:#0f172a;
+    min-height:100vh;
+    color:#fff;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+.top-grid{
+    display:grid;
+    grid-template-columns:300px 1fr;
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:#111827;
+    border-radius:12px;
+    padding:18px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.card-title{
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:15px;
+    color:#d1d5db;
+}
+
+.hr-box{
+    background:#0f172a;
+    border-radius:10px;
+    padding:12px;
+    border:1px solid rgba(255,255,255,0.05);
+    margin-bottom:12px;
+}
+
+.hr-name{
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:5px;
+}
+
+.hr-detail{
+    font-size:13px;
+    color:#9ca3af;
+    line-height:22px;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+.stat-box{
+    background:#0f172a;
+    border-radius:10px;
+    padding:20px;
+    min-height:90px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.stat-box h3{
+    font-size:14px;
+    color:#9ca3af;
+    margin-bottom:10px;
+}
+
+.stat-box p{
+    font-size:24px;
+    font-weight:bold;
+    color: white;
+}
+
+.red{
+    color:#ef4444;
+}
+
+.table-card{
+    background:#111827;
+    border-radius:12px;
+    padding:18px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.table-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.table-header h3{
+    font-size:16px;
+}
+
+.filter-box{
+    display:flex;
+    gap:10px;
+}
+
+.filter-box input{
+    background:#0f172a;
+    border:1px solid rgba(255,255,255,0.08);
+    color:#fff;
+    padding:8px 10px;
+    border-radius:6px;
+    outline:none;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table thead{
+    background:#0f172a;
+}
+
+table th{
+    padding:14px;
+    text-align:left;
+    font-size:13px;
+    color:#9ca3af;
+}
+
+table td{
+    padding:14px;
+    border-top:1px solid rgba(255,255,255,0.05);
+    font-size:14px;
+}
+
+.empty-box{
+    text-align:center;
+    padding:40px;
+    color:#9ca3af;
+}
+
+@media(max-width:992px){
+
+    .top-grid{
+        grid-template-columns:1fr;
+    }
+
+    .stats-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+}
+
+@media(max-width:600px){
+
+    .stats-grid{
+        grid-template-columns:1fr;
+    }
+
+    .table-header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .filter-box{
+        width:100%;
+        flex-direction:column;
+    }
+
+}
+
+.search-box{
+    margin-bottom:15px;
+}
+
+.search-box input{
+    width:100%;
+    padding:10px 14px;
+    border:none;
+    outline:none;
+    border-radius:8px;
+    background:#1e293b;
+    color:#fff;
+    font-size:14px;
+}
+
+.search-box input::placeholder{
+    color:#94a3b8;
+}
+
+
+.bottom-report-grid{
+    display:grid;
+    grid-template-columns:300px 1fr;
+    gap:20px;
+    margin-top:20px;
+}
+
+.date-card,
+.lead-card{
+    background:#111827;
+    border-radius:12px;
+    padding:18px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.date-list{
+    max-height:420px;
+    overflow-y:auto;
+}
+
+.date-item{
+    background:#0f172a;
+    color: white;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:10px;
+    font-size:14px;
+}
+
+.lead-table-wrapper{
+    max-height:420px;
+    overflow-y:auto;
+}
+
+.lead-status{
+    font-size:12px;
+    color:#94a3b8;
+}
+
+.telecaller-item{
+    cursor:pointer;
+    transition:0.3s;
+    color: white;
+}
+
+.telecaller-item:hover{
+    background:#1e293b;
+}
+
+@media(max-width:992px){
+
+    .bottom-report-grid{
+        grid-template-columns:1fr;
+    }
+
+}
+.lead-card table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    color: white;
+}
+
+.lead-card th,
+.lead-card td{
+    border:1px solid rgba(255,255,255,0.08);
+    vertical-align:top;
+    word-wrap:break-word;
+}
+
+.lead-card th:nth-child(1),
+.lead-card td:nth-child(1){
+    width:70px;
+    text-align:center;
+}
+
+.lead-card th:nth-child(2),
+.lead-card td:nth-child(2){
+    width:180px;
+}
+
+.lead-card th:nth-child(3),
+.lead-card td:nth-child(3){
+    width:auto;
+}
+
+.lead-table-wrapper{
+    overflow-x:auto;
+}
+
+.lead-info{
+    line-height:24px;
+}
+
+.lead-status{
+    display:inline-block;
+    margin-top:6px;
+    font-size:12px;
+    color:#94a3b8;
+}
+
+.lead-table-wrapper,
+.report-table-wrapper{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+
+table{
+    width:100%;
+    min-width:700px;
+    border-collapse:collapse;
+}
+
+table th,
+table td{
+    white-space:nowrap;
+}
+
+.date-list{
+    width:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+
+.date-item{
+    width:100%;
+    word-break:break-word;
+}
+
+/* MOBILE */
+
+@media(max-width:992px){
+
+    .bottom-report-grid{
+        grid-template-columns:1fr;
+    }
+
+    .date-card,
+    .lead-card,
+    .table-card{
+        width:100%;
+        overflow:hidden;
+    }
+
+}
+
+@media(max-width:600px){
+
+    .dashboard-wrapper{
+        padding:10px;
+    }
+
+    .card,
+    .table-card,
+    .date-card,
+    .lead-card{
+        padding:12px;
+    }
+
+    table{
+        min-width:650px;
+    }
+
+    table th{
+        font-size:12px;
+        padding:10px;
+    }
+
+    table td{
+        font-size:12px;
+        padding:10px;
+    }
+
+    .date-item{
+        font-size:12px;
+        padding:8px;
+    }
+
+    .card-title{
+        font-size:14px;
+    }
+
+}
+.filter-box{
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.filter-box input{
+    background:#0f172a;
+    border:1px solid rgba(255,255,255,0.08);
+    color:#fff;
+    padding:10px 12px;
+    border-radius:8px;
+    outline:none;
+}
+
+.filter-btn{
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:#fff;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+
+.filter-btn:hover{
+    background:#1d4ed8;
+}
+
+@media(max-width:600px){
+
+    .filter-box{
+        width:100%;
+        flex-direction:column;
+    }
+
+    .filter-box input,
+    .filter-btn{
+        width:100%;
+    }
+
+}
+</style>
+
+<div class="dashboard-wrapper">
+
+    <div class="top-grid">
+
+        <div class="card">
+
+
+    <div class="card">
+
+    <div class="card-title">
+        HR/T List ({{ telecallers.count }})
+    </div>
+
+ 
+    <div class="search-box">
+        <input 
+            type="text" 
+            id="telecallerSearch"
+            placeholder="Search telecaller..."
+            onkeyup="filterTelecallers()"
+        >
+    </div>
+
+  
+    <div id="telecallerContainer">
+
+{% for report in context_reports %}
+
+<div class="hr-box telecaller-item"
+
+    data-allocated="{{ report.allocated }}"
+    data-pending="{{ report.pending }}"
+    data-followup="{{ report.followup }}"
+    data-closed="{{ report.closed }}"
+    data-joined="{{ report.joined }}"
+    data-waste="{{ report.waste }}"
+
+    data-dates='{{ report.date_list_json|safe }}'
+    data-leads='{{ report.leads_json|safe }}'
+
+    onclick="showTelecallerReport(this)"
+>
+
+    <div class="hr-name">
+        {{ report.name }}
+    </div>
+
+    <br>
+
+    <div class="hr-detail">
+        📧 {{ report.email }} <br><br>
+        📞 {{ report.phone }}
+    </div>
+
+</div>
+
+{% empty %}
+
+<div class="empty-box">
+    No Telecallers Found
+</div>
+
+{% endfor %}
+
+</div>
+</div>
+</div>
+
+        <div class="card">
+
+                <div class="stats-grid">
+
+    <div class="stat-box">
+        <h3>Allocated</h3>
+        <p id="allocatedCount">{{ allocated_count }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Accept Pending</h3>
+        <p id="pendingCount">{{ pending_count }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Followup</h3>
+        <p id="followupCount">{{ followup_count }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Closed</h3>
+        <p id="closedCount">{{ closed_count }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Joined</h3>
+        <p id="joinedCount">{{ joined_count }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Wasted</h3>
+        <p class="red" id="wasteCount">{{ waste_count }}</p>
+    </div>
+
+
+            </div>
+            <div class="bottom-report-grid">
+
+    
+    <div class="date-card">
+
+        <div class="card-title">
+    Date List (<span id="dateCount">0</span>)
+</div>
+
+<div class="search-box">
+    <input
+        type="text"
+        id="dateSearch"
+        placeholder="Search date..."
+        onkeyup="filterDates()"
+    >
+</div>
+
+<div id="dateListContainer" class="date-list">
+            
+        </div>
+
+    </div>
+
+   
+    <div class="lead-card">
+
+        <div class="card-title">
+            Leads (<span id="leadCount">0</span>)
+        </div>
+
+        <div class="lead-table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Assigned Date</th>
+                        <th>Lead Name | Email | Phone</th>
+                    </tr>
+                </thead>
+
+                <tbody id="leadTableBody">
+
+                    <tr>
+                        
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+</div>
+
+    <div class="table-card">
+
+        <div class="table-header">
+
+            <h3>Reports Count (1)</h3>
+
+            <div class="filter-box">
+
+    <input type="date" id="startDate">
+
+    <input type="date" id="endDate">
+
+    <button type="button" class="filter-btn" onclick="applyDateFilter()">
+        🔍
+    </button>
+
+</div>
+
+        </div>
+<div class="report-table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>HR Name</th>
+                    <th>Allocated Lead</th>
+                    <th>Pending To Accept</th>
+                    <th>Followup</th>
+                    <th>Closed</th>
+                    <th>Joined</th>
+                    <th>Waste</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+{% for report in context_reports %}
+
+<tr class="report-row">
+    <td>{{ report.name }}</td>
+    <td>{{ report.allocated }}</td>
+    <td>{{ report.pending }}</td>
+    <td>{{ report.followup }}</td>
+    <td>{{ report.closed }}</td>
+    <td>{{ report.joined }}</td>
+    <td>{{ report.waste }}</td>
+</tr>
+
+{% empty %}
+
+<tr>
+    <td colspan="7" class="empty-box">
+        No Reports Found
+    </td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+
+</tbody>
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function filterTelecallers() {
+
+    let input = document.getElementById("telecallerSearch");
+    let filter = input.value.toLowerCase();
+
+    let items = document.querySelectorAll(".telecaller-item");
+
+    items.forEach(function(item){
+
+        let text = item.innerText.toLowerCase();
+
+        if(text.includes(filter)){
+            item.style.display = "";
+        }else{
+            item.style.display = "none";
+        }
+
+    });
+
+}
+
+</script>
+<script>
+
+
+let currentDates = [];
+let currentLeads = [];
+let allTelecallerCards = document.querySelectorAll(".telecaller-item");
+
+
+function parseCustomDate(dateString){
+
+    if(!dateString) return null;
+
+    let months = {
+        Jan:0,
+        Feb:1,
+        Mar:2,
+        Apr:3,
+        May:4,
+        Jun:5,
+        Jul:6,
+        Aug:7,
+        Sep:8,
+        Oct:9,
+        Nov:10,
+        Dec:11
+    };
+
+    let parts = dateString.trim().split(" ");
+
+    if(parts.length !== 3){
+        return null;
+    }
+
+    let day = parseInt(parts[0]);
+    let month = months[parts[1]];
+    let year = parseInt(parts[2]);
+
+    return new Date(year, month, day);
+}
+
+
+function showTelecallerReport(card){
+
+    currentDates = JSON.parse(card.dataset.dates || "[]");
+    currentLeads = JSON.parse(card.dataset.leads || "[]");
+
+    document.getElementById("allocatedCount").innerText = card.dataset.allocated;
+    document.getElementById("pendingCount").innerText = card.dataset.pending;
+    document.getElementById("followupCount").innerText = card.dataset.followup;
+    document.getElementById("closedCount").innerText = card.dataset.closed;
+    document.getElementById("joinedCount").innerText = card.dataset.joined;
+    document.getElementById("wasteCount").innerText = card.dataset.waste;
+
+    renderDates(currentDates);
+    renderLeads(currentLeads);
+}
+
+
+function renderDates(dates){
+
+    let html = "";
+
+    dates.forEach(function(item){
+
+        html += `
+            <div class="date-item">
+                📅 ${item.date}
+                <br>
+                Leads : ${item.count}
+            </div>
+        `;
+    });
+
+    if(dates.length === 0){
+
+        html = `
+            <div class="empty-box">
+                No Dates Found
+            </div>
+        `;
+    }
+
+    document.getElementById("dateCount").innerText = dates.length;
+    document.getElementById("dateListContainer").innerHTML = html;
+}
+
+
+function renderLeads(leads){
+
+    let html = "";
+
+    leads.forEach(function(lead,index){
+
+        html += `
+            <tr>
+
+                <td>${index + 1}</td>
+
+                <td>
+                    ${lead.assigned_date}
+                    <br>
+                    <span class="lead-status">
+                        ${lead.status}
+                    </span>
+                </td>
+
+                <td>
+                    <div class="lead-info">
+
+                        <strong>${lead.name}</strong>
+
+                        <br>
+
+                        ${lead.email}
+
+                        <br>
+
+                        ${lead.phone}
+
+                    </div>
+                </td>
+
+            </tr>
+        `;
+    });
+
+    if(leads.length === 0){
+
+        html = `
+            <tr>
+                <td colspan="3" class="empty-box">
+                    No Leads Found
+                </td>
+            </tr>
+        `;
+    }
+
+    document.getElementById("leadCount").innerText = leads.length;
+    document.getElementById("leadTableBody").innerHTML = html;
+}
+
+
+
+function filterTelecallers(){
+
+    let input = document.getElementById("telecallerSearch");
+    let filter = input.value.toLowerCase();
+
+    let items = document.querySelectorAll(".telecaller-item");
+
+    items.forEach(function(item){
+
+        let text = item.innerText.toLowerCase();
+
+        if(text.includes(filter)){
+            item.style.display = "";
+        }else{
+            item.style.display = "none";
+        }
+
+    });
+}
+
+
+function filterDates(){
+
+    let search = document.getElementById("dateSearch").value.toLowerCase();
+
+    let filteredDates = currentDates.filter(function(d){
+
+        return d.date.toLowerCase().includes(search);
+
+    });
+
+    let filteredLeads = currentLeads.filter(function(l){
+
+        return l.assigned_date.toLowerCase().includes(search);
+
+    });
+
+    renderDates(filteredDates);
+    renderLeads(filteredLeads);
+}
+
+
+
+function applyDateFilter(){
+
+    let startDate = document.getElementById("startDate").value;
+    let endDate = document.getElementById("endDate").value;
+
+    let start = null;
+    let end = null;
+
+    if(startDate){
+
+        start = new Date(startDate);
+        start.setHours(0,0,0,0);
+    }
+
+    if(endDate){
+
+        end = new Date(endDate);
+        end.setHours(23,59,59,999);
+    }
+
+  
+    currentDates = [];
+    currentLeads = [];
+
+
+    let rows = document.querySelectorAll(".report-row");
+
+    rows.forEach(function(row,index){
+
+        let card = allTelecallerCards[index];
+
+        let leads = JSON.parse(card.dataset.leads || "[]");
+
+        let matchedLeads = leads.filter(function(lead){
+
+            let d = parseCustomDate(lead.assigned_date);
+
+            if(!d){
+                return false;
+            }
+
+            if(start && d < start){
+                return false;
+            }
+
+            if(end && d > end){
+                return false;
+            }
+
+            return true;
+        });
+
+        row.style.display = matchedLeads.length ? "" : "none";
+
+       
+        currentLeads = currentLeads.concat(matchedLeads);
+
+    });
+
+    
+
+    let groupedDates = {};
+
+    currentLeads.forEach(function(lead){
+
+        let date = lead.assigned_date;
+
+        if(!groupedDates[date]){
+            groupedDates[date] = 0;
+        }
+
+        groupedDates[date]++;
+    });
+
+    currentDates = Object.keys(groupedDates).map(function(date){
+
+        return {
+            date: date,
+            count: groupedDates[date]
+        };
+
+    });
+
+    renderDates(currentDates);
+    renderLeads(currentLeads);
+}
+
+</script>
+
+{% endblock %}

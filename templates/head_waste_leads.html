@@ -1,0 +1,889 @@
+{% extends 'head_base.html' %}
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+     select{
+        border-radius: 5px;
+        height: 100%;
+        font-size: small;
+
+    }
+    .leads{
+        border-radius: 5px;
+        border: 1px solid #33323281;
+        margin-bottom: 8px;
+        box-shadow: 2px 2px 2px rgba(33, 32, 32, 0.614);
+
+        p{
+            margin-left: 1rem;
+            font-size: small;
+        }
+        i{
+            font-size: small;
+        }
+        .content{
+            border-radius: 5px;
+            border: 1px solid #9a9a9a81;
+            background-color: rgba(51, 50, 50, 0.412);
+        }
+
+    }
+    h5{
+        color: white;
+    }
+
+     .relative{
+        position: relative;
+
+    }
+    .absolute{
+        position: absolute;
+        bottom:-40px;
+        right: 0;
+        padding:5px 10px;
+        border: 1px solid #767474;
+        background: black;
+        color: white;
+        display: none;
+
+
+        
+    }
+    .relative input:hover ~ .absolute{
+        display: block;
+
+
+    }
+    .relative select:hover ~ .absolute{
+        display: block;
+
+
+    }
+    .form-details{
+    /* padding: 35px 15px; */
+    margin-bottom: 10px;
+    /* box-shadow: inset 0 0 0 1px #fcfcfc13; */
+    border-radius: 5px;
+    /* background-color: rgba(32, 32, 32, 0.432); */
+    color: rgb(126, 127, 129);
+    input,select,textarea{
+        background-color: rgba(0, 0, 0, 0.373);
+        color: rgb(253, 253, 253);
+
+        &::placeholder{
+            color: rgb(191, 193, 196);
+        }
+        &:focus{
+            outline: none;
+            background-color:rgba(0, 0, 0, 0.373) ;
+            color: rgb(253, 253, 253);
+
+        }
+        &::-webkit-calendar-picker-indicator{
+            filter: invert(1);
+        }
+    }
+    i{
+        margin-right: 15px;;
+    }
+
+
+    
+  }  
+    .pdf-wrapper{
+        *{
+            color: black !important;
+        }
+
+        i{
+                display: none !important;
+            }
+            p{
+                margin: 0;
+            }
+           
+
+            
+       
+        .row{
+                .col-sm-3,.col-sm-9{
+        flex: 0 0 auto; 
+         width: 100% !important;
+    }
+        }
+    }
+    .pdf-wrapper {
+        *{
+            color: black !important;
+            background-color: transparent !important;
+            background: transparent !important;
+        }
+        .mark-ok,
+        .mark-ok * {
+            color: rgb(12, 222, 159) !important;
+        }
+        .mark-ok i {
+            display: inline !important;
+            color: rgb(12, 222, 159) !important;
+        }
+        th{
+            i{
+                display: block !important;
+            }
+            button{
+                display: none !important;
+            }
+        
+        }
+    }
+
+    th{
+    button{
+        position: relative;
+    }
+    button::after{
+        content: '';
+        position: absolute;
+        inset: 0 0 0 0;
+        z-index:5 ;
+    }
+  } 
+  .no-wrap{
+    text-wrap: nowrap;
+  }
+  @media (max-width:500px) {
+    .modal-dialog{
+        max-width: 100% !important;
+    }
+  }
+
+    @media (max-width:500px) {
+            .filter-flex{
+    /* flex-direction: column; */
+    gap: 10px;
+    
+  }
+   input{       
+                width: 100% !important;
+                height: 40px !important;
+            }
+            select{
+                min-width: 120px;
+                width: 100% !important;
+                height: 40px !important;
+            }
+            .btn{
+                height: 40px !important;
+            }
+            .tel{
+                min-width:163px ;
+            }
+        }
+
+        .bg-ani{
+            animation: bgc 3s ease-in-out infinite alternate !important;
+
+        }
+
+        .d-btn{
+            animation: border-c 3s ease-in-out infinite alternate !important;
+
+        }
+
+        @keyframes bgc {
+            0% {
+                color: rgb(254, 40, 40);
+            }
+            25% {
+                color: rgb(49, 248, 66);
+            }
+            50% {
+                color: rgb(26, 40, 191);
+            }
+            75% {
+               color: rgb(255, 0, 157);
+            }
+            100% {
+                color: rgb(241, 36, 36);
+            }
+            
+        }
+        @keyframes border-c {
+            0% {
+                border-color: rgb(254, 40, 40);
+            }
+            25% {
+                border-color: rgb(49, 248, 66);
+            }
+            50% {
+                border-color: rgb(26, 40, 191);
+            }
+            75% {
+               border-color: rgb(255, 0, 157);
+            }
+            100% {
+                border-color: rgb(241, 36, 36);
+            }
+            
+        }
+    @media print{
+        .pdf-wrapper{
+            .mark-ok,
+            .mark-ok * {
+                color: rgb(12, 222, 159) !important;
+            }
+            .mark-ok i {
+                display: inline !important;
+                color: rgb(12, 222, 159) !important;
+            }
+        }
+    }
+}
+</style>
+<div class="text-white" class="bread">
+   <a href="{% url 'head_dashboard' %}" class="text-white-50 text-decoration-none">  <small>Dashboard</small></a>  /  <small>Waste Leads</small>
+</div>
+
+<section class="mt-3">
+    <div class="bg-dark rounded text-white p-3">
+        <div class="row ">
+            <div class="col-sm-5">
+                <h4>Waste Leads - <b>{%if waste_count %}<div class="badge bg-primary rounded p-2"> {{ waste_count }}</div>{% else %} 0 {% endif %}</b></h4>
+            </div>
+            <div class="col-sm-7">
+                <div class="d-flex justify-content-end buttons" style="gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-outline-success" onclick="toexel()"><i class="fa-regular fa-file-excel" style="color: rgb(99, 230, 190);"></i></button> 
+                    <button class="btn btn-outline-success"><i class="fa-regular fa-file-pdf" style="color: rgb(255, 212, 59);" onclick="generatepdf(event,'table')"></i></button>
+                    <a href="{% url 'head_waste_data_manager' %}" class="btn btn-outline-primary d-btn"><i class="fa-solid fa-file "></i> Data Manager <i class="fa-solid fa-bell bell bg-ani"></i> {{waste_lead_count}}</a>
+                </div>
+            </div>
+        </div>
+
+        
+    </div>
+    <form action="{% url 'head_waste_leads' %}" method="get" id="form" class="form-details">
+     <div class="row my-2 bg-dark rounded p-2 " style="margin-inline:0px ;">
+            <div class="col-sm-12">
+                <div class="d-flex mt-2 filter-flex" style="flex-wrap: wrap; gap:10px;">
+                     <div class="">
+                        <select name="pagination" id="">
+                            <option value="10" {% if selected_pagination == '10' or not selected_pagination %}selected{% endif %}>10</option>
+                            <option value="50" {% if selected_pagination == '50' %}selected{% endif %}>50</option>
+                            <option value="100" {% if selected_pagination == '100' %}selected{% endif %}>100</option>
+                            <option value="All" {% if selected_pagination == 'All' %}selected{% endif %}>All</option>   
+                        </select>
+                    </div>
+
+                    <div class="">
+                        <select name="client" id="" onchange="document.getElementById('form').submit();">
+                            <option value="">Client</option>
+                            {% for i in clients %}
+                            <option value="{{ i.id }}" {% if client == i.id|stringformat:"s" %}selected{% endif %}>{{ i.client_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="">
+                        <select name="category" id="">
+                            <option value="">Catagory</option>
+                            {% for i in categories %}
+                            <option value="{{ i.id }}" {% if category == i.id|stringformat:"s" %}selected{% endif %}>{{ i.collection_head }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="">
+                        <select name="user" id="">
+                            <option value="">Executive</option>
+                            {% for i in user_cat %}
+
+                            <option value="{{ i.id }}" {% if user == i.id|stringformat:"s" %}selected{% endif %}>{{ i.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="">
+                        <input type="date" name="cl_from" id="" value="{{cl_from|default:''}}" class="form-control form-control-sm">
+                    </div>
+                    <div class="">
+                        <input type="date" name="cl_to" id="" value="{{cl_to|default:''}}" class="form-control form-control-sm">
+                    </div>
+
+                    <div class="">
+                        <select name="telecaller" id="" class="tel">
+                            <option value="">Teleclaller</option>
+                            {% for i in telecallers %}
+                            <option value="{{i.id}}" {% if telecaller == i.id|stringformat:"s" %}selected{% endif %}>{{i.name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="">
+                        <input type="date" name="wm_from" value="{{wm_from|default:''}}" id="" class="form-control form-control-sm">
+                    </div>
+                    <div class="">
+                        <input type="date" name="wm_to" id="" value="{{wm_to|default:''}}" class="form-control form-control-sm">
+                    </div>
+
+                    <div class="">
+                        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-magnifying-glass" style="color: rgb(116, 192, 252);"></i></button>
+                        <a href="{% url 'head_waste_leads' %}" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-arrows-rotate" style="color: rgb(116, 192, 252);"></i></a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="mt-2 rounded bg-dark p-3">
+        <div class=""><input type="text" name="search" id="search" placeholder="Search..." class="form-control"></div>
+    </div>
+        </form>
+        
+    
+    
+
+    <div class=" p-3 bg-dark text-white mt-2 rounded">
+        <div class="table-responsive">
+            <table class="table table-dark" id="table1">
+                <thead>
+                    <tr>
+                        <th>SI NO</th>
+                        <th class="no-wrap">Collected By | Created On <button type="button" onclick="sortbydate(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+                        <th class="no-wrap">Name <button type="button" onclick="sortbyname(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+                        <th class="no-wrap text-center">Email <button type="button" onclick="sortbyemail(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+                        <th class="no-wrap">Contact <button type="button" onclick="sortbycontact(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+                        <th class="no-wrap">Status <button type="button" onclick="sortbystatus(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+
+                        <th class="no-wrap ac text-center">Quick Action <button type="button" onclick="sortbyreason(event)" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-arrow-up" style="color: rgb(116, 192, 252);"></i></button></th>
+
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                    {% for i in waste_leades %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><div class=""><div class="name d-inline">{{i.collected_by.name}}</div> |<div class="date d-inline"> ({{i.waste_marked_date|date:'M d, Y'}})</div></div></td>
+                        <td class="no-wrap"><i class="fa-solid fa-user" style="color: rgb(108, 109, 109);"></i> {{i.full_name}}</td>
+                        <td class="no-wrap "><i class="fa-solid fa-envelope" style="color: rgb(100, 102, 101);"></i> {{i.email}}</td>
+                        <td class="no-wrap "><i class="fa-solid fa-phone" style="color: rgb(119, 120, 120);"></i> {{i.contact}}</td>
+                        <td class="no-wrap"><div class=""><div class="btn btn-warning">{{i.status}}</div> </div></td>
+                        <td class="text-center"><div class="ac"> <button type="button"  class="btn btn-outline-success"  data-bs-toggle="modal" data-bs-target="#small_lead{{i.id}}" >+</button> <button type="button"  class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#details{{i.id}}"><i class="fa-solid fa-file-lines" ></i></button></div></td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="page d-flex justify-content-end mt-2" style="gap: 10px;">
+        {% if waste_leades.has_previous %}
+        <a class="btn btn-outline-primary d-flex justify-content-center align-items-center" href="?page={{ waste_leades.previous_page_number }}&pagination={{ selected_pagination }}"><i class="fa-solid fa-angle-left"></i></a>
+        {% endif %}
+        <b class="p-3 rounded border" style="cursor: pointer;">{{waste_leades.number}}</b>
+        {% if waste_leades.has_next %}
+        <a class="btn btn-outline-primary d-flex justify-content-center align-items-center" href="?page={{ waste_leades.next_page_number }}&pagination={{ selected_pagination }}"><i class="fa-solid fa-angle-right"></i></a>
+        {% endif %}
+       </div>
+       </div>
+</section>
+
+
+
+<!-- Modal -->
+ {% for i in waste_leades %}
+<div class="modal fade" id="small_lead{{i.id}}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-white ">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Lead Details</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="p-2">
+            <h5>Basic Details</h5>
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class=""><i class="fa-solid fa-user"></i> {{i.full_name}}</div>
+
+                </div>
+                <div class="col-sm-6">
+                    <div class=""><i class="fa-solid fa-phone"></i> {{i.contact}}</div>
+
+                </div>
+            </div>
+            <div class="">
+                <i class="fa-solid fa-envelope"> </i> {{i.email}}
+            </div>
+
+            <div class="row">
+                <div class="col-sm-4 text-success ">&check; - Lead is verified</div>
+                <div class="col-sm-6">  Lead is marked as waste</div>
+                <div class="col-sm-2"></div>
+            </div>
+            <hr>
+            <div class="">
+                <h5>More Details</h5>
+                <div class="row">
+                    <div class="col-sm-6">
+                        Source
+                    </div>
+                    <div class="col-sm-6">
+                        {{i.source}}
+                    </div>
+
+                </div>
+                {% for j in i.leadfield_set.all %}
+                <div class="row">
+                    <div class="col-sm-6">{{j.field_name}}</div>
+                    <div class="col-sm-6">{{j.field_description}}</div>
+                </div>
+                        
+                {% endfor %}
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+
+
+<!-- Modal -->
+{% for i in waste_leades %}
+<div class="modal fade" id="details{{i.id}}" tabindex="-1" aria-labelledby="exampleModalLabel{{ i.id }}" aria-hidden="true">
+  <div class="modal-dialog" style="max-width: 80%;">
+    <div class="modal-content bg-dark text-white-50">
+        <div class="pdf-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5 text-white" id="exampleModalLabel{{ i.id }}">Activity Tracker</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{% url 'change_head_waste_status' %}" method="post" id="details_form">
+        {% csrf_token %}
+      <div class="modal-body">
+        <div class="row">
+            <div class="col-sm-3 border-right">
+                <div class="leads prin p-3">
+                    <div class="p-2 content">
+                    <h5>Lead Details</h5>
+                    <div class="">
+                         <i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> {{i.full_name}} 
+                    </div>
+                    <div class=""><i class="fa-solid fa-envelope" style="color: rgb(88, 98, 95);"></i> {{i.email}}</div>
+                    <div class=""><i class="fa-solid fa-phone" style="color: rgb(88, 98, 95);"></i> {{i.contact}}</div>
+                </div>
+                <div class="p-2 mt-2 content">
+                    <h5>Client Details</h5>
+                    <div class=""><i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> {{i.lead_collection.work_Id.clientId.client_name}}</div>
+                    <div class=""><i class="fa-solid fa-file" style="color: rgb(88, 98, 95);"></i>  {{i.lead_collection.collection_head}}</div>
+                </div>
+
+                <div class="p-2 mt-2 content">
+                    <h5>Lead More Details</h5>
+                    
+                    <div class=""><i class="fa-solid fa-file" style="color: rgb(88, 98, 95);"></i> {{i.source}}</div>
+
+                </div>
+            </div>
+                
+            </div>
+            <div class="col-sm-9">
+                <div class="p-2">
+                    <h4 class="text-white">Activity Panel</h4>
+                    <div class="border-bottom">
+                        
+                        <div class="row ">
+                            <div class="col-sm-6">
+                                <div class=" p-2 border rounded my-2"  style="border-color: rgba(88, 85, 85, 0.553) !important;">
+                                    <h5>Followup Track</h5>
+                                {% for j in i.followupupdates_set.all %}
+                                <div class="leads">
+                                    <div class="row p-2" >
+                                        <div class="col-sm-6">
+                                            <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> Collected on : <p > {{i.transfer_date}}</p></div>
+                                            <div class=""><i class="fa-solid fa-file" style="color: rgb(88, 98, 95);"></i> Response : <p> {{j.reason}}</p></div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class=""> <i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> Contact By : <p>{{i.transferred_to.name}}</p> </div>
+                                            <div class=""><i class="fa-solid fa-file-lines" style="color: rgb(88, 98, 95);"></i> Status : <p>{{j.response}}</p> </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                </div>
+                                
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="my-2 p-2 border rounded" style="border-color: rgba(88, 85, 85, 0.553) !important;">
+                                    <h5>History Track</h5>
+                                    {% for j in i.followupupdates_set.all %}
+                                    <div class="leads">
+                                        <div class="row p-2">
+                                            <div class="col-sm-6">
+                                                <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> Allocated On : <p>{{i.transfer_date}}</p> </div>
+                                                <div class=""><i class="fa-solid fa-file-lines" style="color: rgb(88, 98, 95);"></i> Note : <p>{{j.notes}}</p></div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> Allocated On : <p>{{i.transferred_to.name}}</p> </div>
+                                                <div class=""><i class="fa-solid fa-file-lines" style="color: rgb(88, 98, 95);"></i> Final Status : <p>{{j.response}}</p> </div>
+                                            </div>
+                                        </div>
+                                
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="">
+                                <div class="p-2">
+                                        <h5>Lead Collected By</h5>
+                                    <div class="">  <i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> {{i.collected_by.name}}</div>
+
+                                        <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> {{i.transfer_date}}</div>
+                                    </div>
+
+                                    <div class="mt-2 p-2">
+                                        <h5>Lead Allocated To</h5>
+                                        <div class=""> <i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i> {{i.transferred_to.name}}</div>
+                                        <div class=""><i class="fa-solid fa-calendar-day" style="color: rgb(88, 98, 95);"></i> {{i.waste_marked_date}}</div>
+                                    </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 ">
+                            <div class="p-2">
+                                <h5>Waste Lead Reason</h5>
+                                <div class="row mark-ok" style="color: rgb(12, 222, 159);">
+                                    <div class="col-sm-6">
+                                        <i class="fa-solid fa-check" style="color: rgb(12, 222, 159);"></i> Data Manager
+                                    </div>
+                                    
+                                
+                                    <div class="col-sm-6"> <div class=""><i class="fa-solid fa-check" style="color: rgb(11, 231, 165);"></i> Head <p class="text-white-50 d-inline"></p></div></div>
+
+                                </div>
+                                <div class=""><i class="fa-solid fa-user" style="color: rgb(88, 98, 95);"></i>  Marked BY : {{i.transferred_to.name}}</div>
+                                <div class=""><i class="fa-solid fa-file-lines" style="color: rgb(88, 98, 95);"></i>  Reason :{% if i.waste_reason %} {{i.waste_reason}} {%else%} not available {% endif %}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                   
+                </div>
+               
+            </div>
+            
+        </div>
+
+        </div>
+      <!-- </div> -->
+      <div class="modal-footer">
+        <input type="hidden" name="id" id="" value="{{i.id}}">
+        <button type="button" class="btn btn-outline-primary" onclick="printModal(this)">Print</button>
+        <button type="button" class="btn btn-outline-warning" onclick="generatepdf(this,'modal')" data-bs-dismiss="modal">PDF</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+      </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<script>
+    
+    function printModal(button) {
+        const modal = button.closest('.modal')
+        
+
+        const modalContent = modal.querySelector('.modal-content').cloneNode(true)
+        const footer = modalContent.querySelector('.modal-footer')
+            footer.remove()
+        const closeButton = modalContent.querySelector('.btn-close')
+        if (closeButton) {
+            closeButton.remove()
+        }
+
+        const printWindow = window.open('', '_blank', 'width=900,height=700')
+        if (!printWindow) {
+            return
+        }
+        
+        printWindow.document.open()
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Lead Details</title>
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            margin: 20px;
+                            color: #000;
+                            background: #fff;
+                        }
+                        .modal-content {
+                            width: 100%;
+                            max-width: 100%;
+                            background: #fff !important;
+                            color: #000 !important;
+                            border: none;
+                            box-shadow: none;
+                        }
+                        .bg-dark, .text-white, .text-white-50 {
+                            background: #fff !important;
+                            color: #000 !important;
+                        }
+                        .btn, .modal-footer, .btn-close {
+                            display: none !important;
+                        }
+                        .row {
+                            display: flex;
+                            flex-wrap: wrap;
+                        }
+                        [class^="col-sm-"], [class*=" col-sm-"] {
+                            box-sizing: border-box;
+                            padding: 10px;
+                        }
+                        .pdf-wrapper .leads {
+                            break-inside: avoid;
+                            page-break-inside: avoid;
+                            -webkit-column-break-inside: avoid;
+                            margin-bottom: 12px;
+                        }
+                        .pdf-wrapper .leads, .pdf-wrapper .leads * {
+                            break-inside: avoid;
+                            page-break-inside: avoid;
+                        }
+                        .pdf-wrapper .leads {
+                            border-radius: 5px;
+                            border: 1px solid #33323281;
+                            box-shadow: 2px 2px 2px rgba(33, 32, 32, 0.614);
+                            padding: 5px;
+                        }
+                        .pdf-wrapper .leads p {
+                            margin-left: 1rem;
+                            font-size: small;
+                        }
+                        .pdf-wrapper .leads i {
+                            font-size: small;
+                        }
+                        .pdf-wrapper .leads .content {
+                            border-radius: 5px;
+                            border: 1px solid #9a9a9a81;
+                            background-color: rgba(51, 50, 50, 0.412);
+                            padding: 5px;
+                            margin-bottom: 3px;
+                        }
+                        .pdf-wrapper .prin {
+                            border-radius: 5px;
+                            border: 1px solid #33323281;
+                            margin-top: 15px;
+                            box-shadow: 0 0 0 0 transparent;
+                            padding: 5px;
+                        }
+                        .pdf-wrapper .p-3 {
+                            padding: 15px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${modalContent.outerHTML}
+                </body>
+            </html>
+        `)
+        printWindow.document.close()
+        printWindow.focus()
+
+        setTimeout(() => {
+            printWindow.print()
+            printWindow.close()
+        }, 250)
+    }
+   
+
+function addpdfwrapper(pdf_content){
+    wrapper=document.createElement('div')
+    newcontent=pdf_content.cloneNode(true)
+    wrapper.appendChild(newcontent)
+    newcontent.classList.add('pdf-wrapper')
+    newcontent.querySelectorAll('.leads').forEach((lead) => {
+        lead.style.breakInside = 'avoid'
+        lead.style.pageBreakInside = 'avoid'
+        lead.style.webkitColumnBreakInside = 'avoid'
+    })
+    newcontainer=document.body.appendChild(wrapper)
+    return newcontainer
+
+
+}
+    function generatepdf(ev,type) {
+        if (type == 'modal') {
+        const modal=ev.closest('.modal')
+        if(modal){
+        var pdf_content= modal.querySelector('.pdf-content')
+        
+            const footer= modal.querySelector('.modal-footer')
+            if (footer){
+            footer.remove()}
+            const closeButton= modal.querySelector('.btn-close')
+            if(closeButton){
+                closeButton.remove()
+            }
+        }
+    }
+    else if(type=='table'){
+        var pdf_content=document.getElementById('table1')
+        const col=pdf_content.querySelectorAll('.ac')
+        col.forEach((col)=>{
+            col.remove()
+        })
+    }
+        const content= addpdfwrapper(pdf_content)
+        const opt={
+            margin:[.3,.5] ,
+            filename: 'waste details' + Date.now() + '.pdf',
+            image:{
+                type:'jpeg',
+                quality:0.98
+            },
+            html2canvas:{
+                scale:2,
+                letterRendering:true
+            },
+            jsPDF:{
+                unit:'in',
+                format:'letter',
+                useCORS:true,
+                orientation:'portrait'
+            }
+
+        }
+        
+        html2pdf().set(opt).from(content).save().then(()=>{
+            content.remove()
+            window.location.reload()
+        }).catch(err=>{
+            content.remove()
+            window.location.reload()
+        })
+
+    }
+
+    function toexel(){
+        const table = document.getElementById('table1')
+        const workbookData = [['SI NO', 'Colleed By ','Collected On','Name' ,'Email', 'Contact', 'Status', '']]
+        const rows = table.querySelectorAll('tbody tr')
+        function getText(element) {
+            return element?.textContent?.trim() || ''
+        }
+        rows.forEach((row) => {
+            const cells = row.querySelectorAll('td')
+            if (cells.length < 5) {
+                return
+            }
+            const leadCell = cells[1]
+            const leadName = getText(leadCell?.querySelector('.name'))
+            const leadDate = getText(leadCell?.querySelector('.date'))
+            workbookData.push([
+                getText(cells[0]),
+                leadName,
+                leadDate,
+                getText(cells[2]),
+                getText(cells[3]),
+                getText(cells[4]),
+                getText(cells[5]),
+            ])
+        })
+
+        const sheet = XLSX.utils.aoa_to_sheet(workbookData)
+        const workbook = XLSX.utils.book_new()
+        XLSX.utils.book_append_sheet(workbook, sheet, 'Allocated Leads')
+        XLSX.writeFile(workbook, 'Approvrd_waste_leads' + Date.now() + '.xlsx')
+    }
+    const search=document.getElementById('search')
+    search.addEventListener('keyup',()=>{
+        const value=search.value.trim().toLowerCase()
+        const tbody=document.getElementById('tbody')
+        const rows=[...tbody.querySelectorAll('tr')]
+        rows.forEach(e => {
+        if( e.textContent.toLowerCase().includes(value)){
+            e.style.display=''
+        }
+        else{
+            e.style.display='none'
+        }
+            
+        });
+    })
+
+
+    
+    let sorting={
+        1:true,
+        2:true,
+        3:true,
+        4:true,
+        5:true,
+    }
+
+function sorttable(ind,button){
+    tbody=document.getElementById('tbody')
+    const rows=[...tbody.querySelectorAll('tr')]
+    const order=sorting[ind]
+    rows.sort((a,b)=>{
+        const textA=a.children[ind].textContent.trim().toLowerCase()
+        const textB=b.children[ind].textContent.trim().toLowerCase()
+        return order ? textA.localeCompare(textB) : textB.localeCompare(textA)
+    
+    })
+    rows.forEach(row=>tbody.appendChild(row))
+    sorting[ind]=!order
+    const icon=button.querySelector('i')
+    if(order){
+        icon.classList.remove('fa-arrow-up')
+        icon.classList.add('fa-arrow-down')
+    }
+    else{
+        icon.classList.remove('fa-arrow-down')
+        icon.classList.add('fa-arrow-up')
+    }
+        
+    
+
+}
+
+function sortbystatus(event){
+    button=event.target
+    sorttable(5,button)
+
+}
+function sortbydate(event){
+    button=event.target
+    sorttable(1,button)
+
+}
+function sortbyname(event){
+    button=event.target
+    sorttable(2,button)
+
+}
+function sortbyemail(event){
+    button=event.target
+    sorttable(3,button)
+
+}
+function sortbycontact(event){
+    button=event.target
+    sorttable(4,button)
+
+        }
+</script>
+{% endblock %}

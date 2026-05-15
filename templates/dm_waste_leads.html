@@ -1,0 +1,42 @@
+{% extends 'data_manager_base.html' %}
+
+{% block content %}
+
+<style>
+    .main-content::before {
+    pointer-events: none;
+}
+</style>
+
+<div class="text-white">
+   <a href="{% url 'data_manager_dashboard' %}" class="text-white-50 text-decoration-none">  <small>Dashboard</small></a>  /  <small>Waste data management</small>
+</div>
+
+<section>
+    <div class="container-fluid mt-4">
+    <div class="row g-4">
+
+      <div class="col-md-4">
+     <div class="dashboard-card" onclick="window.location.href='{% url 'dm_waste_data' %}'">
+    <i class="fa-solid fa-trash card-icon" style="color: rgb(255, 212, 59);"></i>        <h5 class="card-title">Waste data check</h5>
+        <p class="card-count">{{waste_count}}</p>
+        <p class="card-description">List of leads marked as Waste and waiting for confermation</p>
+    </div>
+</div>
+
+      <div class="col-md-4">
+     <div class="dashboard-card" onclick="window.location.href='{% url 'dm_approved_waste_data' %}'">
+    <i class="fa-solid fa-trash card-icon" style="color: rgb(101, 237, 33);"></i>        <h5 class="card-title">Approved waste data</h5>
+        <p class="card-count">{{approved_count}}</p>
+        <p class="card-description">Click to view all approved wasted of different clients</p>
+    </div>
+</div>
+
+    </div>
+
+    </div>
+
+</section>
+
+
+{% endblock %}

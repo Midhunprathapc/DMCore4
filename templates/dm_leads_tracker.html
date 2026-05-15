@@ -1,0 +1,1283 @@
+{% extends "head_base.html" %}
+
+{% block content %}
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+.main{
+    padding:20px;
+    background:#0c111b;
+    min-height:100vh;
+    color:#fff;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.title{
+    font-size:32px;
+    font-weight:bold;
+}
+
+.export-btn{
+    background:#1f2937;
+    border:1px solid #374151;
+    padding:12px 20px;
+    border-radius:12px;
+    color:white;
+    cursor:pointer;
+}
+.filter-box{
+    background: linear-gradient(145deg, #111827, #0b1220);
+    border: 1px solid #1f2937;
+    padding: 18px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+}
+
+.filters{
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    width: 100%;
+    align-items: center;
+}
+
+.filters select,
+.filters input{
+    flex: 1 1 0;
+    min-width: 90px;   
+    max-width: 180px;  
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 10px;
+}
+
+.filters select:focus,
+.filters input:focus{
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+}
+
+
+.filters button,
+.filters a{
+    font-weight: 500;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s ease;
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.filters button{
+    background: #2563eb;
+    color: white;
+}
+
+.filters button:hover{
+    background: #1d4ed8;
+}
+
+
+.filters a{
+    background: #1f2937;
+    color: #cbd5e1;
+    border: 1px solid #374151;
+}
+
+.filters a:hover{
+    background: #374151;
+    color: white;
+}
+
+@media (max-width: 1200px){
+    .filters{
+        gap: 4px;
+    }
+
+    .filters select,
+    .filters input{
+        max-width: 140px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 900px){
+    .filters{
+        flex-wrap: wrap;   
+    }
+
+    .filters select,
+    .filters input{
+        flex: 1 1 45%;
+        max-width: 100%;
+        font-size: 12px;
+    }
+
+    .filters button,
+    .filters a{
+        flex: 1 1 45%;
+    }
+}
+
+@media (max-width: 600px){
+    .filters{
+        flex-wrap: wrap;
+    }
+
+    .filters select,
+    .filters input,
+    .filters button,
+    .filters a{
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+}
+
+.table-box{
+    background:#111827;
+    border:1px solid #1f2937;
+    border-radius:13px;
+    overflow:hidden;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+    background:#0f172a;
+}
+
+thead th{
+    text-align:left;
+    padding:18px;
+    color:#94a3b8;
+    font-size:13px;
+    border-bottom:1px solid #1f2937;
+}
+
+tbody td{
+    padding:18px;
+    border-bottom:1px solid #1f2937;
+    color:#e2e8f0;
+}
+
+tbody tr:hover{
+    background:#182235;
+}
+
+.track-icon{
+    width:38px;
+    height:38px;
+    border-radius:10px;
+    background:#1e293b;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+    transition:0.3s;
+    border:1px solid #334155;
+}
+
+.track-icon:hover{
+    background:#2563eb;
+}
+
+.track-icon i{
+    color:#fff;
+    font-size:17px;
+}
+
+.details-card{
+    background:#1e293b;
+    border:1px solid #374151;
+    border-radius:10px;
+    padding:10px 12px;
+    color:#fff;
+    margin-top:6px;
+}
+
+.modal-title{
+    font-size:20px;
+}
+
+.section-title{
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:18px;
+    color:#fff;
+}
+
+.label-text{
+    color:#94a3b8;
+    font-size:12px;
+    margin-bottom:5px;
+}
+
+@media(max-width:1200px){
+
+    .filters{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:768px){
+
+    .filters{
+        grid-template-columns:1fr;
+    }
+
+    .table-box{
+        overflow-x:auto;
+    }
+}
+.table-footer{
+display:flex;
+justify-content:space-between;
+margin-top:15px;
+font-size:12px;
+color:#94a3b8;
+align-items:center;
+}
+.pagination button{
+background:#020617;
+border:1px solid #334155;
+color:white;
+padding:5px 10px;
+margin:2px;
+border-radius:4px;
+cursor:pointer;
+}
+
+.pagination button.active{
+background:#0ea5e9;
+}
+.search-box{
+    width:220px;
+}
+.table-top{
+    display:flex;
+    justify-content:flex-end; 
+    margin-bottom:10px;
+}
+
+.search-box input{
+    background:#020617;
+    border:1px solid #334155;
+    color:#e2e8f0;
+    padding:6px 10px;
+    border-radius:5px;
+    width:220px;
+    outline:none;
+}
+
+</style>
+
+<div class="main">
+
+    <div class="topbar">
+
+        <div>
+
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-custom bg-transparent p-0 mb-3">
+
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'head_dashboard' %}"
+                           class="text-secondary fw-bold"
+                           style="text-decoration:none;">
+                           Dashboard
+                        </a>
+                    </li>
+
+                    <li class="breadcrumb-item active text-secondary">
+                        /
+                    </li>
+
+                    <li class="breadcrumb-item active text-secondary">
+                        Lead Collection Task
+                    </li>
+
+                </ol>
+            </nav>
+
+            <div class="title">
+                Leads Tracker ({{ transferred_leads|length }})
+            </div>
+
+        </div>
+
+<form method="GET" action="{% url 'leads_export_excel' %}">
+
+    <input type="hidden" name="followup_type" value="{{ request.GET.followup_type }}">
+    <input type="hidden" name="client" value="{{ request.GET.client }}">
+    <input type="hidden" name="category" value="{{ request.GET.category }}">
+    <input type="hidden" name="employee" value="{{ request.GET.employee }}">
+    <input type="hidden" name="telecaller" value="{{ request.GET.telecaller }}">
+    <input type="hidden" name="transfer_from" value="{{ request.GET.transfer_from }}">
+    <input type="hidden" name="transfer_to" value="{{ request.GET.transfer_to }}">
+    <input type="hidden" name="allocated_from" value="{{ request.GET.allocated_from }}">
+    <input type="hidden" name="allocated_to" value="{{ request.GET.allocated_to }}">
+    <input type="hidden" name="lead_status" value="{{ request.GET.lead_status }}">
+
+    <button type="submit" class="export-btn">
+        Export
+    </button>
+
+</form>
+    </div>
+
+
+
+    <div class="filter-box">
+
+    <form method="GET" class="filters">
+        <a href="{% url 'leads_tracker' %}" class="btn-refresh">
+                <i class="fa-solid fa-rotate"></i> 
+            </a>
+
+            <select id="entriesSelect">
+
+    <option value="10">10</option>
+
+    <option value="50">50</option>
+
+    <option value="100" selected>100</option>
+
+    <option value="150">150</option>
+
+    <option value="200">200</option>
+
+</select>
+
+<select name="lead_status" id="leadStatusFilter">
+    <option value="">leads status</option>
+
+    <option value="not_allocated"
+        {% if request.GET.lead_status == "not_allocated" %}selected{% endif %}>
+        Not Allocated
+    </option>
+
+    <option value="allocated"
+        {% if request.GET.lead_status == "allocated" %}selected{% endif %}>
+        Allocated
+    </option>
+
+    <option value="opened"
+        {% if request.GET.lead_status == "opened" %}selected{% endif %}>
+        Opened
+    </option>
+
+    <option value="recalled"
+        {% if request.GET.lead_status == "recalled" %}selected{% endif %}>
+        Recalled
+    </option>
+
+    <option value="joined"
+        {% if request.GET.lead_status == "joined" %}selected{% endif %}>
+        Joined
+    </option>
+
+    <option value="closed"
+        {% if request.GET.lead_status == "closed" %}selected{% endif %}>
+        Closed
+    </option>
+</select>
+
+
+      
+<select name="followup_type">
+    <option value="">Followup Types</option>
+
+    {% for st in followup_status_list %}
+        <option value="{{ st.name }}"
+            {% if request.GET.followup_type == st.name %}selected{% endif %}>
+            {{ st.name }}
+        </option>
+    {% endfor %}
+</select>
+
+       
+
+       
+       <select name="client" id="clientSelect">
+    <option value="">Client</option>
+
+    {% for client in clients %}
+        <option value="{{ client.id }}"
+            {% if request.GET.client == client.id|stringformat:"s" %}selected{% endif %}>
+            {{ client.client_name }}
+        </option>
+    {% endfor %}
+</select>
+<select name="category" id="categorySelect">
+    <option value="">Category</option>
+</select>
+     
+     <select name="employee">
+    <option value="">Executives</option>
+    {% for emp in employees %}
+        <option value="{{ emp.id }}"
+            {% if request.GET.employee == emp.id|stringformat:"s" %}selected{% endif %}>
+            {{ emp.name }}
+        </option>
+    {% endfor %}
+</select>
+
+
+<input type="date"
+       name="transfer_from"
+       value="{{ request.GET.transfer_from }}">
+
+<input type="date"
+       name="transfer_to"
+       value="{{ request.GET.transfer_to }}">
+ 
+       <select name="telecaller">
+    <option value="">Telecaller</option>
+
+    {% for t in telecallers %}
+        <option value="{{ t.id }}"
+            {% if request.GET.telecaller == t.id|stringformat:"s" %}selected{% endif %}>
+            {{ t.name }}
+        </option>
+    {% endfor %}
+</select>
+       <input type="date"
+       name="allocated_from"
+       value="{{ request.GET.allocated_from }}">
+
+<input type="date"
+       name="allocated_to"
+       value="{{ request.GET.allocated_to }}">
+
+
+
+   
+        <div class="btn-group-filter">
+
+            <button type="submit" class="btn-search">
+                <i class="fa-solid fa-magnifying-glass"></i> 
+            </button>
+
+            
+        </div>
+
+
+
+    </form>
+
+</div>
+   
+
+    <div class="table-box">
+        <div class="table-top">
+    <div class="search-box">
+        <input type="text" name="search" placeholder="Search lead...">
+    </div>
+</div>
+        <div class="table-responsive">
+
+            <table class="table table-dark table-bordered">
+
+                <thead>
+
+                    <tr>
+
+                        <th>No</th>
+                        <th>Track</th>
+                        <th>Transfer Date</th>
+                        <th>Lead Name</th>
+                        <th>Email</th>
+                        <th>Phone Number</th>
+                        <th>Final Response|Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for lead in transferred_leads %}
+
+                    <tr>
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+                        <td class="text-center">
+
+                            <a href="#"
+                               data-bs-toggle="modal"
+                               data-bs-target="#leadModal{{ lead.id }}"
+                               style="text-decoration:none;">
+
+                                <div class="track-icon">
+
+                                    <i class="fa-solid fa-file-lines"></i>
+
+                                </div>
+
+                            </a>
+
+                        </td>
+
+                        <td>
+
+                            <div style="display:flex; flex-direction:column; gap:6px;">
+
+                                <div>
+                                    
+
+                                    {% if lead.transfer_date %}
+                                        {{ lead.transfer_date|date:"d M Y" }}
+                                    {% else %}
+                                        --
+                                    {% endif %}
+                             
+                                    <strong>Collected on:</strong>
+                                    {{ lead.created_at|date:"d M Y" }}
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+                            {{ lead.full_name }}
+                        </td>
+
+                        <td>
+                            {{ lead.email }}
+                        </td>
+
+                        <td>
+                            {{ lead.contact }}
+                        </td>
+
+                        <td>
+
+    {% if lead.last_update %}
+
+        <div style="display:flex;flex-direction:column;gap:5px;">
+
+            <span class="status">
+
+                {% if lead.last_update.response %}
+                    {{ lead.last_update.response.name }}
+                {% else %}
+                    No Response
+                {% endif %}
+
+            </span>
+
+            
+
+        </div>
+
+    {% else %}
+
+        <span class="status">
+            No Updation
+        </span>
+
+    {% endif %}
+
+</td>
+
+                    </tr>
+
+                   
+
+                    <div class="modal fade"
+                         id="leadModal{{ lead.id }}"
+                         tabindex="-1">
+
+                        <div class="modal-dialog modal-xl modal-dialog-centered">
+
+                            <div class="modal-content bg-dark text-white border-secondary">
+
+                              
+
+                                <div class="modal-header border-secondary">
+
+                                    <h5 class="modal-title">
+                                        Lead Activity Tracker
+                                    </h5>
+
+                                    <button type="button"
+                                            class="btn-close btn-close-white"
+                                            data-bs-dismiss="modal">
+                                    </button>
+
+                                </div>
+
+                           
+
+                                <div class="modal-body p-0">
+
+                                    <div class="row g-0">
+
+                                    
+                                        <div class="col-md-4 p-4 border-end border-secondary"
+                                             style="background:#111827; min-height:600px;">
+
+                                            
+
+                                            <div class="mb-5">
+
+                                                <div class="section-title">
+                                                    Lead Details
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <div class="label-text">
+                                                        Lead Name
+                                                    </div>                                                    
+                                                        {{ lead.full_name }}
+                                                </div>
+
+                                                <div class="mb-3">
+
+                                                    <div class="label-text">
+                                                        Email Address
+                                                    </div>
+                                                        {{ lead.email }}
+
+                                                </div>
+
+                                                <div class="mb-3">
+
+                                                    <div class="label-text">
+                                                        Phone Number
+                                                    </div>
+
+                                                   
+                                                        {{ lead.contact }}
+                                                    </div>
+
+
+                                            </div>
+
+                                       
+
+                                            <div class="mb-5">
+
+                                                <div class="section-title">
+                                                    Client Details
+                                                </div>
+
+                                                <div class="mb-3">
+
+                                                    <div class="label-text">
+                                                        Client Name
+                                                    </div>
+
+                                                    
+                                                        {{ lead.lead_collection.work_Id.clientId.client_name }}
+                                                  
+
+                                                </div>
+
+                                                <div class="mb-3">
+
+                                                    <div class="label-text">
+                                                        Category
+                                                    </div>
+
+                                                    
+                                                        {{ lead.lead_collection.collection_head }}
+                                                    
+
+                                                </div>
+
+                                            </div>
+
+                                        
+
+                                            
+<div>
+
+  <h6 class="fw-bold text-light mb-3">
+    Lead More Details
+  </h6>
+
+  <div class="mb-3">
+    <small class="text-secondary d-block">
+        Lead Source
+    </small>
+
+    <span>
+    {{ lead.source }}
+</span>
+  </div>
+
+</div>
+
+                                        </div>
+
+                                       
+
+<div class="col-md-8 p-4"
+     style="background:#0f172a; min-height:600px;">
+
+    <h4 class="mb-4 fw-bold">
+        Activity Panel
+    </h4>
+
+    
+    <div class="row">
+
+       
+        <div class="col-md-8">
+
+      
+            <div class="mb-5">
+
+                <div class="border-bottom border-secondary pb-2 mb-3">
+                    <strong>Followup Track</strong>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-4">
+
+                        <small class="text-secondary">
+                            Connected On
+                        </small>
+
+                        <div class="p-2 rounded mt-1"
+                             style="background:#1e293b;border:1px solid #374151;">
+
+                            {% if lead.last_update %}
+                                {{ lead.last_update.updated|date:"d M Y" }}
+                            {% else %}
+                                No Connection
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+
+                        <small class="text-secondary">
+                            Contact By
+                        </small>
+
+                        <div class="p-2 rounded mt-1"
+                             style="background:#1e293b;border:1px solid #374151;">
+
+                            {% if lead.last_update and lead.last_update.user %}
+                                {{ lead.last_update.user.name }}
+                            {% else %}
+                                Not Assigned
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+
+                        <small class="text-secondary">
+                            Response
+                        </small>
+
+                        <div class="p-2 rounded mt-1"
+                             style="background:#1e293b;border:1px solid #374151;">
+
+                            {% if lead.last_update and lead.last_update.response %}
+                                {{ lead.last_update.response.name }}
+                            {% else %}
+                                No Response
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+
+                        <small class="text-secondary">
+                            Status
+                        </small>
+
+                        <div class="p-2 rounded mt-1"
+                             style="background:#1e293b;border:1px solid #374151;">
+
+                            {{ lead.status }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="mb-4">
+
+                <div class="border-bottom border-secondary pb-2 mb-3">
+                    <strong>History Track</strong>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-4">
+
+                        <small class="text-secondary">
+                            Allocated On
+                        </small>
+
+                        <div class="p-2 rounded mt-1"
+                             style="background:#1e293b;border:1px solid #374151;">
+
+                            {% if lead.lead_collection %}
+                                {{ lead.lead_collection.created_at|date:"d M Y" }}
+                            {% else %}
+                                No Date
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+
+                        <small class="text-secondary">
+                            Allocated To
+                        </small>
+
+                        <div class="p-2 rounded mt-1"
+                             style="background:#1e293b;border:1px solid #374151;">
+
+                            {% if lead.transferred_to %}
+    {{ lead.transferred_to.name }}
+{% else %}
+    Not Assigned
+{% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+
+                        <small class="text-secondary">
+                            Note
+                        </small>
+
+                        <div class="p-2 rounded mt-1"
+                             style="background:#1e293b;border:1px solid #374151;">
+
+                            Lead status changed
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+
+                        <small class="text-secondary">
+                            Final Status
+                        </small>
+
+                        <div class="p-2 rounded mt-1"
+                             style="background:#1e293b;border:1px solid #374151;">
+
+                            {{ lead.status }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    
+        <div class="col-md-4">
+
+            <div class="border-bottom border-secondary pb-2 mb-3">
+                <strong>Lead Collected By</strong>
+            </div>
+
+            <div class="mb-4">
+
+                <small class="text-secondary">
+                    Team Lead
+                </small>
+
+                <div class="p-2 rounded mt-1"
+                     style="background:#1e293b;border:1px solid #374151;">
+
+                    {% if lead.collected_by %}
+    {{ lead.collected_by.name }}
+{% else %}
+    Not Available
+{% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="mb-4">
+
+                <small class="text-secondary">
+                    Collected On
+                </small>
+
+                <div class="p-2 rounded mt-1"
+                     style="background:#1e293b;border:1px solid #374151;">
+
+                    {{ lead.created_at|date:"d M Y" }}
+
+                </div>
+
+            </div>
+
+            <div class="mb-4">
+
+                <small class="text-secondary">
+                    Time
+                </small>
+
+                <div class="p-2 rounded mt-1"
+                     style="background:#1e293b;border:1px solid #374151;">
+
+                    {% load tz %}
+
+{{ lead.created_at|timezone:"Asia/Kolkata"|time:"h:i A" }}
+
+                </div>
+
+            </div>
+
+        </div>
+    
+
+     
+
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                    </div>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="text-center">
+                            No Leads Found
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+            
+
+        </div>
+<div class="table-footer">
+    <div id="tableInfo"></div>
+
+    <div class="pagination">
+        <button id="prevBtn">Previous</button>
+        <span id="pageNumbers"></span>
+        <button id="nextBtn">Next</button>
+    </div>
+</div>
+
+    </div>
+
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const tableBody =
+    document.querySelector("table tbody");
+
+    const rows =
+    Array.from(tableBody.querySelectorAll("tr"));
+
+    const pageNumbers =
+    document.getElementById("pageNumbers");
+
+    const prevBtn =
+    document.getElementById("prevBtn");
+
+    const nextBtn =
+    document.getElementById("nextBtn");
+
+    const tableInfo =
+    document.getElementById("tableInfo");
+
+    const searchInput =
+    document.querySelector(".search-box input");
+
+    const entriesSelect =
+    document.getElementById("entriesSelect");
+
+    let currentPage = 1;
+
+    let rowsPerPage =
+    parseInt(entriesSelect.value);
+
+    entriesSelect.addEventListener("change", function () {
+
+        rowsPerPage =
+        parseInt(this.value);
+
+        currentPage = 1;
+
+        displayTable();
+
+    });
+
+
+    function getFilteredRows() {
+
+        const searchValue =
+        searchInput.value.toLowerCase();
+
+        return rows.filter(row => {
+
+            const text =
+            row.innerText.toLowerCase();
+
+            if (
+                searchValue &&
+                !text.includes(searchValue)
+            ) {
+                return false;
+            }
+
+            return true;
+
+        });
+
+    }
+
+
+    function displayTable() {
+
+        const filteredRows =
+        getFilteredRows();
+
+        rows.forEach(row => {
+            row.style.display = "none";
+        });
+
+        const start =
+        (currentPage - 1) * rowsPerPage;
+
+        const end =
+        start + rowsPerPage;
+
+        filteredRows
+        .slice(start, end)
+        .forEach(row => {
+            row.style.display = "";
+        });
+
+        updatePagination(filteredRows);
+
+        tableInfo.innerHTML =
+        `Showing ${
+            filteredRows.length === 0
+            ? 0
+            : start + 1
+        } to ${
+            Math.min(end, filteredRows.length)
+        } of ${
+            filteredRows.length
+        } entries`;
+
+    }
+
+    function updatePagination(filteredRows) {
+
+        pageNumbers.innerHTML = "";
+
+        const totalPages =
+        Math.ceil(filteredRows.length / rowsPerPage);
+
+        prevBtn.disabled =
+        currentPage === 1;
+
+        nextBtn.disabled =
+        currentPage === totalPages ||
+        totalPages === 0;
+
+
+        for (let i = 1; i <= totalPages; i++) {
+
+            const btn =
+            document.createElement("button");
+
+            btn.innerText = i;
+
+            if (i === currentPage) {
+                btn.classList.add("active");
+            }
+
+            btn.addEventListener("click", function () {
+
+                currentPage = i;
+
+                displayTable();
+
+            });
+
+            pageNumbers.appendChild(btn);
+
+        }
+
+    }
+
+    prevBtn.addEventListener("click", function () {
+
+        if (currentPage > 1) {
+
+            currentPage--;
+
+            displayTable();
+
+        }
+
+    });
+
+    nextBtn.addEventListener("click", function () {
+
+        const filteredRows =
+        getFilteredRows();
+
+        const totalPages =
+        Math.ceil(filteredRows.length / rowsPerPage);
+
+        if (currentPage < totalPages) {
+
+            currentPage++;
+
+            displayTable();
+
+        }
+
+    });
+
+    searchInput.addEventListener("keyup", function () {
+
+        currentPage = 1;
+
+        displayTable();
+
+    });
+
+    displayTable();
+
+});
+
+</script>
+
+
+
+<script>
+
+document.getElementById("clientSelect")
+.addEventListener("change", function () {
+
+    let clientId = this.value;
+
+    let categorySelect =
+    document.getElementById("categorySelect");
+
+    categorySelect.innerHTML =
+    '<option value="">Loading...</option>';
+
+    fetch(`/get-categories-leads/${clientId}/`)
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            categorySelect.innerHTML =
+            '<option value="">Category</option>';
+
+            data.categories.forEach(cat => {
+
+                let option =
+                document.createElement("option");
+
+                option.value = cat.id;
+
+                option.text =
+                cat.collection_head;
+
+                categorySelect.appendChild(option);
+
+            });
+
+        })
+
+        .catch(error => {
+
+            console.log(error);
+
+            categorySelect.innerHTML =
+            '<option value="">Category</option>';
+
+        });
+
+});
+
+</script>
+
+{% endblock %}
